@@ -1,0 +1,20 @@
+{
+  "id": "grid-based-regions-default",
+  "title": "Grid-Based Regions Default",
+  "description": "Automatically enables the grid-based option on newly created Scene Region shapes so their measurements always use the grid by default.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.365",
+    "maximum": "14"
+  },
+  "authors": [
+    {
+      "name": "Trevor",
+      "url": ""
+    }
+  ],
+  "esmodules": [
+    "scripts/module.js"
+  ]
+}
