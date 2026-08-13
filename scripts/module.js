@@ -2,13 +2,13 @@ const MODULE_ID = "grid-based-regions-default";
 
 const GRID_BASED_TYPES = new Set(["circle", "cone", "ellipse", "emanation", "line"]);
 
-function debug(...args) {
-  if (game.settings.get(MODULE_ID, "debug")) console.log(`${MODULE_ID} |`, ...args);
+function forceShape(shape) {
+  if (!shape || typeof shape !== "object" || shape.gridBased || !GRID_BASED_TYPES.has(shape.type)) return shape;
+  return { ...shape, gridBased: true };
 }
 
-function shouldForceGridBased(shape) {
-  if (!shape || typeof shape !== "object" || shape.gridBased) return false;
-  return GRID_BASED_TYPES.has(shape.type);
+function debug(...args) {
+  if (game.settings.get(MODULE_ID, "debug")) console.log(`${MODULE_ID} |`, ...args);
 }
 
 Hooks.on("init", () => {
@@ -20,40 +20,21 @@ Hooks.on("init", () => {
     default: false,
     type: Boolean
   });
-});
 
-Hooks.on("preCreateRegionDocument", (region, data, options, userId) => {
-  try {
-    debug("preCreateRegionDocument fired", data);
-    const shapes = data?.shapes;
-    if (!Array.isArray(shapes) || shapes.length === 0) return;
-    const next = shapes.map(shape => shouldForceGridBased(shape) ? { ...shape, gridBased: true } : shape);
-    if (!next.some((shape, index) => shape !== shapes[index])) return;
-    data.shapes = next;
-    region.updateSource({ shapes: next });
-    debug("Enabled gridBased on shapes:", next.filter(s => s.gridBased).map(s => s.type));
-  }
-  catch (err) {
-    console.error(`${MODULE_ID} | Failed to enable gridBased on new Region shapes.`, err);
-  }
-});
+  const _createDocuments = RegionDocument.createDocuments;
+  RegionDocument.createDocuments = async function (data, options) {
+    if (Array.isArray(data)) data = data.map(d => d?.shapes ? { ...d, shapes: d.shapes.map(forceShape) } : d);
+    debug("createDocuments patched:", data);
+    return _createDocuments.call(this, data, options);
+  };
 
-Hooks.on("preUpdateRegionDocument", (region, data, options, userId) => {
-  try {
-    debug("preUpdateRegionDocument fired", data);
-    const shapes = data?.shapes;
-    if (!Array.isArray(shapes) || shapes.length === 0) return;
-    const existingCount = region.shapes.length;
-    let changed = false;
-    for (let index = existingCount; index < shapes.length; index++) {
-      if (shouldForceGridBased(shapes[index])) {
-        shapes[index].gridBased = true;
-        changed = true;
-      }
+  const _update = RegionDocument.prototype.update;
+  RegionDocument.prototype.update = async function (data, options) {
+    if (data?.shapes && Array.isArray(data.shapes)) {
+      const existing = this.shapes.length;
+      data.shapes = data.shapes.map((shape, index) => index >= existing ? forceShape(shape) : shape);
+      debug("update patched, existing shapes:", existing, data.shapes);
     }
-    if (changed) debug("Enabled gridBased on shapes added to existing Region:", shapes.slice(existingCount).map(s => s.type));
-  }
-  catch (err) {
-    console.error(`${MODULE_ID} | Failed to enable gridBased on new Region shapes.`, err);
-  }
+    return _update.call(this, data, options);
+  };
 });
