@@ -2,7 +2,7 @@
   "id": "grid-based-regions-default",
   "title": "Grid-Based Regions Default",
   "description": "Automatically enables the grid-based option on newly created Scene Region shapes so their measurements always use the grid by default.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": {
     "minimum": "14",
     "verified": "14.365",
@@ -16,7 +16,7 @@
   ],
   "url": "https://github.com/TrevorVonSeggern/TV-GridTemplatesDefault",
   "manifest": "https://raw.githubusercontent.com/TrevorVonSeggern/TV-GridTemplatesDefault/master/module.json",
-  "download": "https://github.com/TrevorVonSeggern/TV-GridTemplatesDefault/releases/download/v1.0.0/module.zip",
+  "download": "https://github.com/TrevorVonSeggern/TV-GridTemplatesDefault/releases/download/v1.0.1/module.zip",
   "esmodules": [
     "scripts/module.js"
   ],
