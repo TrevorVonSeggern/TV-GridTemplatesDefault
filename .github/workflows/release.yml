@@ -31,7 +31,7 @@ jobs:
           EOF
 
       - name: Create module archive
-        run: zip -r module.zip module.json scripts
+        run: zip -r module.zip module.json scripts lang
 
       - name: Create release
         uses: softprops/action-gh-release@v2
